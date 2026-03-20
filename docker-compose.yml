@@ -2,29 +2,32 @@ version: '3.8'
 
 services:
   db:
-    image: postgres:15
-    container_name: bank_db
+    image: postgres:15-alpine # Используем образ PostgreSQL версии 15
+    container_name: bank_db_container
     environment:
-      - POSTGRES_DB=bank_db
-      - POSTGRES_USER=user
-      - POSTGRES_PASSWORD=pass
+      POSTGRES_DB: bank_db     # Имя базы данных, как в application.yaml
+      POSTGRES_USER: user      # Пользователь, как в application.yaml
+      POSTGRES_PASSWORD: pass  # Пароль, как в application.yaml
     ports:
-      - "5432:5432"
+      - "5432:5432"            # Пробрасываем порт на хост-машину
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/var/lib/postgresql/data # Сохранение данных базы
 
   app:
-    build: .
-    container_name: bank_app
+    build: .                 # Собираем образ из текущей директории (Dockerfile)
+    container_name: bank_app_container
     ports:
-      - "8080:8080"
-    depends_on:
-      - db
+      - "8080:8080"          # Пробрасываем порт приложения на хост-машину
     environment:
-      # Важно: в качестве хоста БД указываем имя сервиса (db)
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/bank_db
-      - SPRING_DATASOURCE_USERNAME=user
-      - SPRING_DATASOURCE_PASSWORD=pass
+      # Переменные окружения для Spring Boot, совпадающие с application.yaml
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bank_db # 'db' - это имя сервиса БД
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: pass
+      JWT_SECRET: v9y$B&E)H@McQfTjWnZr4u7x!A%C*F-JaNdRgUkXp2s5v8y/B?E(G+KbPeShVmYp # Твой JWT секрет
+      ENCRYPTION_KEY: 1234567890123456 # Твой исправленный AES ключ (16 символов)
+    depends_on:
+      - db                   # Приложение запустится только после базы данных
+    restart: on-failure      # Перезапускать контейнер при ошибках
 
 volumes:
-  db_data:
+  db_data: # Объявление volume для сохранения данных БД
